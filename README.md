@@ -57,7 +57,7 @@ Rules:
 - `src/components/` — `Button`, `IconButton`, `Fab`, `Checkbox`, `Radio`,
   `Switch`, `TextField`, `Select`, `Chip`/`ChipSet`, `Card`, `Divider`,
   `Badge`, `Progress` (linear), `Tab`/`Tabs`, `List`/`ListItem`,
-  `Menu`/`MenuItem`, `Slider`, `Dialog`/`Scrim`, `Snackbar`.
+  `Menu`/`MenuItem`, `Slider`, `Dialog`/`Scrim`, `Snackbar`, `TopAppBar`, `NavigationDrawer`, `NavigationRail`.
 - `src/dms.rs` — map DMS `dms-colors.json` palettes into `ColorScheme`/`Theme`.
 - `examples/gallery` — widget gallery (`--snap out.png --scene light|dark|dialog|menu`).
 - `examples/dms_theme` — DMS-reactive demo (watches the palette file).

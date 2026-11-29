@@ -35,6 +35,7 @@ pub use components::snackbar::{Snackbar, SnackbarAction};
 pub use components::switch::Switch;
 pub use components::tabs::{Tab, TabVariant, Tabs};
 pub use components::text_field::{TextField, TextFieldVariant};
+pub use components::{NavigationDrawer, NavigationRail, TopAppBar};
 pub use elevation::ElevationTokens;
 pub use ink::{Ink, InkRipple};
 pub use motion::MotionTokens;
