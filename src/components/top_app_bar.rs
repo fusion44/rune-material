@@ -6,6 +6,7 @@ use rune::{El, row, text};
 #[derive(Clone)]
 pub struct TopAppBar {
     title: String,
+    title_control: Option<El>,
     navigation: Option<El>,
     actions: Vec<El>,
 }
@@ -14,6 +15,7 @@ impl TopAppBar {
     pub fn new(title: impl Into<String>) -> Self {
         Self {
             title: title.into(),
+            title_control: None,
             navigation: None,
             actions: Vec::new(),
         }
@@ -21,6 +23,12 @@ impl TopAppBar {
 
     pub fn navigation(mut self, control: El) -> Self {
         self.navigation = Some(control);
+        self
+    }
+
+    /// Replace the static title with an interactive title (such as a tab picker).
+    pub fn title_control(mut self, control: El) -> Self {
+        self.title_control = Some(control);
         self
     }
 
@@ -42,13 +50,16 @@ impl TopAppBar {
             bar = bar.child(control);
         }
         bar = bar.child(
-            text(self.title)
-                .font(theme.type_scale.title_large)
-                .color(theme.color.on_surface)
+            self.title_control
+                .unwrap_or_else(|| {
+                    text(self.title)
+                        .font(theme.type_scale.title_large)
+                        .color(theme.color.on_surface)
+                        .truncate()
+                })
                 .w(0.0)
                 .grow(1.0)
-                .min_w(0.0)
-                .truncate(),
+                .min_w(0.0),
         );
         for action in self.actions {
             bar = bar.child(action);
