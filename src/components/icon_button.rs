@@ -1,4 +1,4 @@
-//! Filled, tonal and outlined icon buttons from md.comp.*-icon-button tokens.
+//! Standard, filled, tonal and outlined icon buttons from Material 3 tokens.
 
 use rune::{Color, El, Icon, row};
 
@@ -12,6 +12,7 @@ pub enum IconButtonVariant {
     Filled,
     Tonal,
     Outlined,
+    Standard,
 }
 
 /// Builder for a Material 3 icon button. `selected(Some(..))` makes it a toggle button.
@@ -70,6 +71,10 @@ impl IconButton {
         let c = &theme.color;
 
         let (fill, icon_color, layer_color, outline_color) = match (self.variant, self.selected) {
+            (IconButtonVariant::Standard, Some(true)) => (None, c.primary, c.primary, None),
+            (IconButtonVariant::Standard, _) => {
+                (None, c.on_surface_variant, c.on_surface_variant, None)
+            }
             (IconButtonVariant::Filled, Some(false)) => (
                 Some(c.surface_container_highest),
                 c.primary,
@@ -124,7 +129,7 @@ impl IconButton {
         let outline = outline_color.is_some();
 
         if self.disabled {
-            if self.variant != IconButtonVariant::Outlined || self.selected == Some(true) {
+            if fill.is_some() {
                 fill_color = Some(c.on_surface.alpha(0.12));
             }
             icon_color = c.on_surface.alpha(0.38);
