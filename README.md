@@ -1,7 +1,7 @@
 # rune-material
 
 Material 3 tokens and components for [Rune](https://github.com/anomalyco/rune),
-pinned to Rune rev `0796df5fa269b85d4fc04786bbd37f7349eb6606`.
+pinned to Rune rev `911058d72b96ae49664bee8b5afd9222012acd4e` (including native Android support).
 Token values are exact from `material-web` v0.192 (`vendor/` is reference-only
 and git-excluded).
 
@@ -189,6 +189,19 @@ Cargo does not inherit a dependency's workspace patches, and Rune requires its
 patched text/platform crates from the same revision. The `tooling` feature keeps
 headless snapshot commands available in release builds.
 
+The patch set now also includes `sctk-adwaita`, `naga`, and
+`accesskit_atspi_common`; copy the whole set, not just `winit` and `wgpu-hal`.
+
+### Android
+
+Rune provides a Kotlin activity/view host and JNI entry point. Build your app
+as a `cdylib`, export `rune::android_main!(run)`, and package the Kotlin host
+from the **same Cargo-resolved Rune checkout**. Material components are native
+Rune elements; use `Cx::safe_area()` and `Cx::keyboard_inset()` in phone layouts.
+See Rune's pinned `ANDROID.md` and `scripts/android-run.sh` for SDK/NDK packaging.
+Android device behavior still needs device testing; desktop snapshots are not
+a substitute for keyboard, accessibility, lifecycle, and GPU checks on a phone.
+
 The public library remote is `https://github.com/fusion44/rune-material`.
 Once the reviewed commit is published, Git consumers should replace the optional
 sibling dependency with that URL and a full immutable `rev`; do not follow a
@@ -224,6 +237,9 @@ nix build .#checks.x86_64-linux.tests --no-link --print-build-logs
 `calculator` and `dms-theme`; `packages.library` builds the crate with all demos.
 Checks and development shells are provided for `x86_64-linux` and `aarch64-linux`.
 `lib.source` exports the filtered Rust/SVG source for downstream Nix builds.
+`lib.vendorRune { inherit pkgs; }` exports Crane's `overrideVendorGitCheckout`
+helper. It removes reserved manifest backups and localizes font includes in
+Rune's split text crate; downstream Crane builds should use it too.
 
 Snapshots: `just snaps`, or `./result/bin/gallery --snap light.png --scene light`
 after building `.#gallery` into `result` (similarly for the other demos).

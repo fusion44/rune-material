@@ -30,16 +30,7 @@
         nativeBuildInputs = [ pkgs.pkg-config ];
         cargoVendorDir = craneLib.vendorCargoDeps {
           src = source;
-          # Rune vendors crates.io packages containing Cargo.toml.orig.
-          # Cargo rejects those reserved backup files when Crane repackages Git crates.
-          overrideVendorGitCheckout = packages: drv:
-            if lib.any (p: p.name == "rune") packages then
-              drv.overrideAttrs (old: {
-                preInstall = (old.preInstall or "") + ''
-                  find vendor -name Cargo.toml.orig -type f -delete
-                '';
-              })
-            else drv;
+          overrideVendorGitCheckout = self.lib.vendorRune { inherit pkgs; };
         };
       };
       deps = craneLib.buildDepsOnly common;
@@ -99,6 +90,7 @@
   in {
     # Consumers such as Codringher build this source, not a copied UI crate.
     lib.source = source;
+    lib.vendorRune = import ./scripts/vendor-rune.nix;
     packages = forAllSystems (system: perSystem.${system}.packages);
     checks = forAllSystems (system: perSystem.${system}.checks);
     apps = forAllSystems (system: perSystem.${system}.apps // {
