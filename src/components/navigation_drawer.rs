@@ -3,6 +3,44 @@
 use crate::{Scrim, Theme};
 use rune::{El, Icon, Phase, ScrollSpec, SwipeEdge, Transition, col, el, icon, row, text};
 
+const OPEN: rune::Spring = rune::Spring::new(0.22, 0.0);
+const CLOSE: rune::Curve = rune::Curve::tween(0.26, rune::Easing::EASE_IN_OUT);
+
+#[derive(Default)]
+pub struct DrawerDrag {
+    offset: f32,
+    start: Option<std::time::Instant>,
+    opening: bool,
+}
+
+impl DrawerDrag {
+    pub fn opening(&self) -> bool {
+        self.opening
+    }
+
+    /// Keep the edge recognizer mounted until release. Installing a focus modal
+    /// during the drag would cancel the pointer stream in Rune.
+    pub fn open_from_edge(&mut self, d: &rune::Drag, tx: &mut rune::Tx, width: f32) -> bool {
+        let width = (width - 56.0).clamp(1.0, 360.0);
+        if d.phase == Phase::Up {
+            let fast = self.start.take().is_some_and(|start| {
+                d.dx > 24.0 && d.dx / start.elapsed().as_secs_f32().max(0.001) > 550.0
+            });
+            self.opening = false;
+            self.offset = 0.0;
+            return !d.cancelled() && (fast || d.dx >= width * 0.35);
+        }
+        self.start.get_or_insert_with(std::time::Instant::now);
+        self.opening = true;
+        self.offset = (d.dx - width).clamp(-width, 0.0);
+        tx.instant();
+        true
+    }
+    pub fn offset(&self) -> f32 {
+        self.offset
+    }
+}
+
 #[derive(Clone)]
 pub struct NavigationDrawer {
     title: String,
@@ -85,6 +123,79 @@ impl NavigationDrawer {
         theme: &Theme,
         dismiss: impl Fn(&mut S) + Clone + 'static,
     ) -> El {
+        self.build_into(
+            el().pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)),
+            theme,
+            dismiss,
+        )
+    }
+
+    /// Append the scrim and sheet to a persistent page root, so Rune can
+    /// animate each layer out independently when the drawer closes.
+    pub fn build_into<S: 'static>(
+        self,
+        root: El,
+        theme: &Theme,
+        dismiss: impl Fn(&mut S) + Clone + 'static,
+    ) -> El {
+        let swipe = dismiss.clone();
+        self.layers(root, theme, dismiss, (0.0, false), move |s, d, _| {
+            if d.phase == Phase::Up && !d.cancelled() && -d.dx > 48.0 && -d.dx > d.dy.abs() {
+                swipe(s);
+            }
+        })
+    }
+
+    pub fn build_into_tracking<S: 'static>(
+        self,
+        root: El,
+        theme: &Theme,
+        dismiss: impl Fn(&mut S) + Clone + 'static,
+        position: &DrawerDrag,
+        drag: impl Fn(&mut S) -> &mut DrawerDrag + 'static,
+    ) -> El {
+        let swipe = dismiss.clone();
+        self.layers(
+            root,
+            theme,
+            dismiss,
+            (position.offset, position.opening),
+            move |s, d, tx| {
+                let state = drag(s);
+                if d.phase == Phase::Down {
+                    state.start = Some(std::time::Instant::now());
+                } else if d.phase == Phase::Up {
+                    let elapsed = state
+                        .start
+                        .take()
+                        .map_or(1.0, |t| t.elapsed().as_secs_f32().max(0.001));
+                    let distance = -d.dx;
+                    let close = !d.cancelled()
+                        && distance > d.dy.abs()
+                        && (distance > d.w * 0.35
+                            || (distance > 24.0 && distance / elapsed > 550.0));
+                    state.offset = 0.0;
+                    if close {
+                        swipe(s);
+                    }
+                } else if -d.dx > d.dy.abs() || state.offset < 0.0 {
+                    state.offset = d.dx.clamp(-d.w, 0.0);
+                    tx.instant();
+                } else {
+                    tx.live_only();
+                }
+            },
+        )
+    }
+
+    fn layers<S: 'static>(
+        self,
+        root: El,
+        theme: &Theme,
+        dismiss: impl Fn(&mut S) + Clone + 'static,
+        position: (f32, bool),
+        drag: impl Fn(&mut S, &mut rune::Drag, &mut rune::Tx) + 'static,
+    ) -> El {
         let [top, right, bottom, left] = self.insets;
         let mut items = col().w_full().grow(1.0).min_h(0.0).scroll(ScrollSpec {
             stick_bottom: false,
@@ -102,7 +213,6 @@ impl NavigationDrawer {
                 .font(theme.type_scale.title_small)
                 .color(theme.color.on_surface_variant),
         );
-        let swipe = dismiss.clone();
         let mut panel = col()
             .w_full()
             .max_w(360.0)
@@ -113,31 +223,34 @@ impl NavigationDrawer {
             .pb(bottom + 12.0)
             .corners(theme.shape.corner_large_end())
             .fill(theme.color.surface_container_low)
-            .on_drag(move |s, d, _| {
-                if d.phase == Phase::Up && !d.cancelled() && -d.dx > 48.0 && -d.dx > d.dy.abs() {
-                    swipe(s);
-                }
-            })
+            .offset(position.0, 0.0)
+            .offset_motion(OPEN)
+            .on_drag(drag)
             .child(header)
             .child(items);
         if let Some(footer) = self.footer {
             panel = panel.child(footer);
         }
-        let panel = crate::components::elevation(panel, theme, 1)
-            .key("sheet")
-            .transition(Transition::move_edge(rune::Edge::Leading));
-        el().pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
-            .child(
-                Scrim::new()
-                    .build(theme)
-                    .key("scrim")
-                    .transition(Transition::opacity())
-                    .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)),
-            )
-            .child(
-                col()
-                    .pin(Some(0.0), Some(0.0), Some(right + 56.0), Some(0.0))
-                    .child(panel.modal(true, dismiss)),
-            )
+        let panel = crate::components::elevation(panel, theme, 1).key("sheet");
+        root.child(
+            Scrim::new()
+                .build(theme)
+                .key("scrim")
+                .transition(Transition::opacity())
+                .transition_motion(OPEN, CLOSE)
+                .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)),
+        )
+        .child(
+            col()
+                .key("drawer-slide")
+                .transition(Transition::move_edge(rune::Edge::Leading))
+                .transition_motion(OPEN, CLOSE)
+                .pin(Some(0.0), Some(0.0), Some(right + 56.0), Some(0.0))
+                .child(if position.1 {
+                    panel
+                } else {
+                    panel.modal(true, dismiss)
+                }),
+        )
     }
 }

@@ -27,6 +27,7 @@ pub use components::icons::{
 };
 pub use components::list::{List, ListItem};
 pub use components::menu::{Menu, MenuItem};
+pub use components::navigation_drawer::DrawerDrag;
 pub use components::progress::Progress;
 pub use components::radio::Radio;
 pub use components::select::{Select, SelectVariant};
