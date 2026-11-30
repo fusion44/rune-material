@@ -18,6 +18,7 @@ pub mod navigation_rail;
 pub mod progress;
 pub mod radio;
 pub mod select;
+pub mod settings;
 pub mod slider;
 pub mod snackbar;
 pub mod switch;

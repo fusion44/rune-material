@@ -31,6 +31,7 @@ pub use components::navigation_drawer::DrawerDrag;
 pub use components::progress::Progress;
 pub use components::radio::Radio;
 pub use components::select::{Select, SelectVariant};
+pub use components::settings::{SettingsSection, SettingsTile};
 pub use components::slider::Slider;
 pub use components::snackbar::{Snackbar, SnackbarAction};
 pub use components::switch::Switch;
