@@ -15,7 +15,7 @@
       filter = path: type: let
         name = baseNameOf path;
         cargo = type == "directory" || lib.hasSuffix ".rs" name
-          || lib.hasSuffix ".toml" name || name == "Cargo.lock";
+          || lib.hasSuffix ".toml" name || lib.hasSuffix ".wgsl" name || name == "Cargo.lock";
         symbol = lib.hasPrefix (toString ./assets/material-symbols) (toString path)
           && (lib.hasSuffix ".svg" name || name == "README.md");
       in !(builtins.elem name [ "vendor" "target" ".git" ".jj" ]) && (cargo || symbol || name == "LICENSE");

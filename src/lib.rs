@@ -45,3 +45,4 @@ pub use shape::{ShapeTokens, Spacing};
 pub use state::StateTokens;
 pub use theme::Theme;
 pub use typography::{FontScale, TypeScale};
+pub mod edge_stretch;

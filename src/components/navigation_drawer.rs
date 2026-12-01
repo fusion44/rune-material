@@ -47,6 +47,7 @@ pub struct NavigationDrawer {
     items: Vec<(El, bool)>,
     footer: Option<El>,
     insets: [f32; 4],
+    stretch: Option<(crate::edge_stretch::EdgeStretch, bool)>,
 }
 
 impl NavigationDrawer {
@@ -96,6 +97,7 @@ impl NavigationDrawer {
             items: Vec::new(),
             footer: None,
             insets: [0.0; 4],
+            stretch: None,
         }
     }
 
@@ -114,6 +116,17 @@ impl NavigationDrawer {
     /// Panel insets in Rune safe-area order: top, right, bottom, left.
     pub fn insets(mut self, insets: [f32; 4]) -> Self {
         self.insets = insets;
+        self
+    }
+
+    /// Stretch the scrolling items, leaving the header and footer fixed.
+    /// Register the handle with the application's edge-stretch compositor.
+    pub fn edge_stretch(
+        mut self,
+        handle: &crate::edge_stretch::EdgeStretch,
+        enabled: bool,
+    ) -> Self {
+        self.stretch = Some((handle.clone(), enabled));
         self
     }
 
@@ -197,9 +210,10 @@ impl NavigationDrawer {
         drag: impl Fn(&mut S, &mut rune::Drag, &mut rune::Tx) + 'static,
     ) -> El {
         let [top, right, bottom, left] = self.insets;
-        let mut items = col().w_full().grow(1.0).min_h(0.0).scroll(ScrollSpec {
+        let scroll = col().w_full().grow(1.0).min_h(0.0).scroll(ScrollSpec {
             stick_bottom: false,
         });
+        let mut items = col().w_full();
         for (mut item, selected) in self.items {
             if selected {
                 item = item
@@ -208,6 +222,10 @@ impl NavigationDrawer {
             }
             items = items.child(item);
         }
+        let items = match self.stretch {
+            Some((handle, enabled)) => handle.viewport(scroll, items, enabled),
+            None => scroll.child(items),
+        };
         let header = row().h(56.0).px(16.0).center_y().child(
             text(self.title)
                 .font(theme.type_scale.title_small)
