@@ -52,6 +52,29 @@ impl EdgeStretch {
         }
     }
 
+    /// Sample a custom scroller's damped vertical overshoot in logical points
+    /// (negative at the top). Use the same normalization as Rune viewports.
+    pub fn sample_vertical_overshoot(&self, delta: f32, height: f32, source: ScrollSource) {
+        let mut axes = self.axes.get();
+        let pull = if height > 0.0 {
+            axes[1].sample(delta, height, source)
+        } else {
+            axes[1] = StretchAxis::default();
+            0.0
+        };
+        self.axes.set(axes);
+        self.pull.set([0.0, pull]);
+    }
+
+    /// Attach the effect to a viewport whose owner supplies the pull.
+    pub fn custom_viewport(&self, viewport: El) -> El {
+        col().w_full().min_h(0.0).grow(1.0).child(viewport).child(
+            effect(self.mark)
+                .a11y_hidden()
+                .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)),
+        )
+    }
+
     /// Place this wrapper in the same flex slot as the viewport. Pass false for
     /// reduced motion. The scroller retains ownership of gestures and rebound.
     pub fn viewport(&self, scroll: El, content: El, enabled: bool) -> El {
@@ -82,16 +105,26 @@ impl EdgeStretch {
             offset.set(delta);
             pull.set(norm);
         });
-        col()
-            .w_full()
-            .min_h(0.0)
-            .grow(1.0)
-            .child(scroll.child(content))
-            .child(
-                effect(self.mark)
-                    .a11y_hidden()
-                    .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)),
-            )
+        self.custom_viewport(scroll.child(content))
+    }
+}
+
+#[test]
+fn custom_viewport_uses_rune_normalization() {
+    let stretch = EdgeStretch::new(1);
+    for (delta, height) in [(-6.0, 600.0), (6.0, 300.0), (0.0, 600.0)] {
+        let mut axis = StretchAxis::default();
+        for source in [
+            ScrollSource::Direct,
+            ScrollSource::Momentum,
+            ScrollSource::EdgeReturn,
+        ] {
+            stretch.sample_vertical_overshoot(delta, height, source);
+            assert_eq!(
+                stretch.pull.get(),
+                [0.0, axis.sample(delta, height, source)]
+            );
+        }
     }
 }
 
