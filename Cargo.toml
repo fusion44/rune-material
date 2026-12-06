@@ -10,21 +10,22 @@ autoexamples = false
 include = ["src/**", "assets/material-symbols/**", "examples/**", "tests/**", "Cargo.toml", "Cargo.lock", "README.md", "LICENSE"]
 
 [dependencies]
-rune = { git = "https://github.com/anomalyco/rune", rev = "911058d72b96ae49664bee8b5afd9222012acd4e", features = ["tooling"] }
+rune = { git = "https://github.com/anomalyco/rune", rev = "e5ec031ca96ee5a0f1c061b25aa66e99fb8a7e47", features = ["tooling"] }
 serde_json = "1"
 wgpu = { version = "~30.0.1", default-features = false, features = ["wgsl"] }
 
 # Rune's workspace patches must also be applied by downstream workspace roots.
 # Keep its platform and text fixes pinned to the same revision as Rune.
 [patch.crates-io]
-parley_engine = { git = "https://github.com/anomalyco/rune", rev = "911058d72b96ae49664bee8b5afd9222012acd4e" }
-wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "911058d72b96ae49664bee8b5afd9222012acd4e" }
-winit = { git = "https://github.com/anomalyco/rune", rev = "911058d72b96ae49664bee8b5afd9222012acd4e" }
-sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "911058d72b96ae49664bee8b5afd9222012acd4e" }
-naga = { git = "https://github.com/anomalyco/rune", rev = "911058d72b96ae49664bee8b5afd9222012acd4e" }
-accesskit_windows = { git = "https://github.com/anomalyco/rune", rev = "911058d72b96ae49664bee8b5afd9222012acd4e" }
-accesskit_macos = { git = "https://github.com/anomalyco/rune", rev = "911058d72b96ae49664bee8b5afd9222012acd4e" }
-accesskit_atspi_common = { git = "https://github.com/anomalyco/rune", rev = "911058d72b96ae49664bee8b5afd9222012acd4e" }
+parley_engine = { git = "https://github.com/anomalyco/rune", rev = "e5ec031ca96ee5a0f1c061b25aa66e99fb8a7e47" }
+wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "e5ec031ca96ee5a0f1c061b25aa66e99fb8a7e47" }
+winit = { git = "https://github.com/anomalyco/rune", rev = "e5ec031ca96ee5a0f1c061b25aa66e99fb8a7e47" }
+sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "e5ec031ca96ee5a0f1c061b25aa66e99fb8a7e47" }
+naga = { git = "https://github.com/anomalyco/rune", rev = "e5ec031ca96ee5a0f1c061b25aa66e99fb8a7e47" }
+accesskit_windows = { git = "https://github.com/anomalyco/rune", rev = "e5ec031ca96ee5a0f1c061b25aa66e99fb8a7e47" }
+accesskit_macos = { git = "https://github.com/anomalyco/rune", rev = "e5ec031ca96ee5a0f1c061b25aa66e99fb8a7e47" }
+accesskit_atspi_common = { git = "https://github.com/anomalyco/rune", rev = "e5ec031ca96ee5a0f1c061b25aa66e99fb8a7e47" }
+accesskit_unix = { git = "https://github.com/anomalyco/rune", rev = "e5ec031ca96ee5a0f1c061b25aa66e99fb8a7e47" }
 
 [[bin]]
 name = "gallery"

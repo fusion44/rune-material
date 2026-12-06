@@ -1,7 +1,7 @@
 # rune-material
 
 Material 3 tokens and components for [Rune](https://github.com/anomalyco/rune),
-pinned to Rune rev `911058d72b96ae49664bee8b5afd9222012acd4e` (including native Android support).
+pinned to Rune rev `e5ec031ca96ee5a0f1c061b25aa66e99fb8a7e47` (including native Android support).
 Token values are exact from `material-web` v0.192 (`vendor/` is reference-only
 and git-excluded).
 
@@ -189,8 +189,8 @@ Cargo does not inherit a dependency's workspace patches, and Rune requires its
 patched text/platform crates from the same revision. The `tooling` feature keeps
 headless snapshot commands available in release builds.
 
-The patch set now also includes `sctk-adwaita`, `naga`, and
-`accesskit_atspi_common`; copy the whole set, not just `winit` and `wgpu-hal`.
+This revision adds `accesskit_unix` alongside `accesskit_atspi_common`.
+Copy the whole patch set, not just `winit` and `wgpu-hal`.
 
 ### Android
 
