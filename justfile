@@ -13,10 +13,10 @@ check:
     nix flake check --print-build-logs
 
 fmt:
-    cargo fmt --check
+    cargo fmt --all --check
 
 build:
-    nix build .#library .#gallery .#dms-theme .#calculator
+    nix build .#library .#gallery .#dms-theme .#calculator .#navigation .#authentication
 
 snaps output="screenshots":
     nix build .#gallery

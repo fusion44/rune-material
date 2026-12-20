@@ -6,6 +6,7 @@ pub mod dms;
 pub mod elevation;
 pub mod ink;
 pub mod motion;
+pub mod page_transition;
 pub mod shape;
 pub mod state;
 pub mod theme;
@@ -37,10 +38,13 @@ pub use components::snackbar::{Snackbar, SnackbarAction};
 pub use components::switch::Switch;
 pub use components::tabs::{Tab, TabVariant, Tabs};
 pub use components::text_field::{TextField, TextFieldVariant};
-pub use components::{NavigationDrawer, NavigationRail, TopAppBar};
+pub use components::{
+    NavigationBar, NavigationDrawer, NavigationLayout, NavigationPanel, NavigationRail, TopAppBar,
+};
 pub use elevation::ElevationTokens;
 pub use ink::{Ink, InkRipple};
 pub use motion::MotionTokens;
+pub use page_transition::{PageTransition, container_transform};
 pub use shape::{ShapeTokens, Spacing};
 pub use state::StateTokens;
 pub use theme::Theme;

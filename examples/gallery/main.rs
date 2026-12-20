@@ -110,13 +110,13 @@ const SCENES: &[Scene] = &[
     ("ink", scene_ink),
 ];
 
-fn caption(t: &Theme, s: impl Into<String>) -> El {
+fn caption(t: &Theme, s: impl rune::IntoTextStr) -> El {
     text(s)
         .font(t.type_scale.body_medium)
         .color(t.color.on_surface_variant)
 }
 
-fn title(t: &Theme, s: impl Into<String>) -> El {
+fn title(t: &Theme, s: impl rune::IntoTextStr) -> El {
     text(s)
         .font(t.type_scale.title_medium)
         .color(t.color.on_surface)

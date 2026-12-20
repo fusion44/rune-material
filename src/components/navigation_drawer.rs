@@ -50,6 +50,20 @@ pub struct NavigationDrawer {
     stretch: Option<(crate::edge_stretch::EdgeStretch, bool)>,
 }
 
+pub(super) fn drawer_items(theme: &Theme, destinations: Vec<(El, bool)>) -> El {
+    let mut items = col().w_full();
+    for (mut item, selected) in destinations {
+        if selected {
+            item = item
+                .fill(theme.color.secondary_container)
+                .radius(theme.shape.corner_full)
+                .current(rune::Current::Page);
+        }
+        items = items.child(item);
+    }
+    items
+}
+
 impl NavigationDrawer {
     /// Attach to the page root while the modal is closed. Android system Back
     /// keeps priority where the OS reserves the edge.
@@ -213,15 +227,7 @@ impl NavigationDrawer {
         let scroll = col().w_full().grow(1.0).min_h(0.0).scroll(ScrollSpec {
             stick_bottom: false,
         });
-        let mut items = col().w_full();
-        for (mut item, selected) in self.items {
-            if selected {
-                item = item
-                    .fill(theme.color.secondary_container)
-                    .radius(theme.shape.corner_full);
-            }
-            items = items.child(item);
-        }
+        let items = drawer_items(theme, self.items);
         let items = match self.stretch {
             Some((handle, enabled)) => handle.viewport(scroll, items, enabled),
             None => scroll.child(items),
@@ -267,7 +273,17 @@ impl NavigationDrawer {
                 .child(if position.1 {
                     panel
                 } else {
-                    panel.modal(true, dismiss)
+                    // Rune confines pointer buttons to the modal subtree.
+                    let back = dismiss.clone();
+                    panel
+                        .on_button(move |s: &mut S, button, _| {
+                            if button != rune::PointerButton::Back {
+                                return false;
+                            }
+                            back(s);
+                            true
+                        })
+                        .modal(true, dismiss)
                 }),
         )
     }

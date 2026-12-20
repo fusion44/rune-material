@@ -1,0 +1,17 @@
+[package]
+name = "rune-router"
+version = "0.1.0"
+edition = "2024"
+description = "Guarded navigation, nested routes and desktop history for Rune"
+license = "Apache-2.0"
+repository = "https://github.com/fusion44/rune-material"
+publish = false
+
+[features]
+default = ["rune"]
+rune = ["dep:rune"]
+
+[dependencies]
+percent-encoding = "2.3.2"
+serde_json = "1"
+rune = { workspace = true, optional = true }

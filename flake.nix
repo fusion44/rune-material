@@ -55,32 +55,32 @@
       library = craneLib.buildPackage (common // runtime // {
         cargoArtifacts = deps;
         pname = "rune-material";
+        cargoBuildExtraArgs = "--workspace";
       });
       demo = bin: craneLib.buildPackage (common // runtime // {
         cargoArtifacts = deps;
         pname = "rune-material-${bin}";
-        cargoBuildExtraArgs = "--bin ${bin}";
+        cargoBuildExtraArgs = "--workspace --bin ${bin}";
       });
-      gallery = demo "gallery";
-      dms-theme = demo "dms-theme";
-      calculator = demo "calculator";
+      demos = lib.genAttrs [ "gallery" "dms-theme" "calculator" "navigation" "authentication" ] demo;
       tests = craneLib.cargoTest (common // {
         cargoArtifacts = deps;
         pname = "rune-material-tests";
+        cargoTestExtraArgs = "--workspace";
       });
-      formatting = craneLib.cargoFmt { src = source; };
+      formatting = craneLib.cargoFmt { src = source; cargoExtraArgs = "--all"; };
       clippy = craneLib.cargoClippy (common // {
         cargoArtifacts = deps;
-        cargoClippyExtraArgs = "--all-targets -- --deny warnings";
+        cargoClippyExtraArgs = "--workspace --all-targets -- --deny warnings";
       });
     in {
-      packages = { default = gallery; inherit library gallery dms-theme calculator; };
-        checks = { inherit library gallery dms-theme calculator tests formatting clippy; };
-      apps = lib.genAttrs [ "gallery" "dms-theme" "calculator" ] (name: {
+      packages = demos // { default = demos.gallery; inherit library; };
+      checks = demos // { inherit library tests formatting clippy; };
+      apps = lib.mapAttrs (name: package: {
         type = "app";
         meta.description = "rune-material ${name} demo";
-        program = "${{ inherit gallery dms-theme calculator; }.${name}}/bin/${name}";
-      });
+        program = "${package}/bin/${name}";
+      }) demos;
       devShell = craneLib.devShell {
         checks = { inherit tests; };
         packages = [ pkgs.just pkgs.libxkbcommon pkgs.pkg-config pkgs.cargo-audit pkgs.cargo-deny ];

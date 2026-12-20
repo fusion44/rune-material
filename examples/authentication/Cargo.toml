@@ -1,0 +1,15 @@
+[package]
+name = "rune-material-authentication"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[[bin]]
+name = "authentication"
+path = "main.rs"
+
+[dependencies]
+rune.workspace = true
+rune-material = { path = "../.." }
+rune-router = { path = "../../crates/rune-router" }

@@ -26,7 +26,7 @@ in {
   };
   enterTest = ''
     set -euo pipefail
-    cargo fmt --check
+    cargo fmt --all --check
     just test
   '';
 }

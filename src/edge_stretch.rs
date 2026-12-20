@@ -3,7 +3,7 @@
 //! with `EdgeStretch::viewport`. Use distinct nonzero marks for simultaneous viewports.
 use rune::{Compositor, El, Frame, Live, ScrollSource, col, effect};
 use std::{cell::Cell, collections::HashMap, rc::Rc};
-use wgpu::util::DeviceExt;
+use rune::wgpu::{self, util::DeviceExt};
 
 // Rune's elastic displacement is already damped. Boost the shader input,
 // not the scroll offset cancellation, to keep the effect distinct from bounce.

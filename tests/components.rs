@@ -31,7 +31,7 @@ fn info<S>(rt: &Runtime<S>, key: &str) -> rune::ElementInfo {
         .expect("element")
 }
 
-fn a11y<'a>(v: &'a serde_json::Value, key: &str) -> Option<&'a serde_json::Value> {
+fn a11y<'a>(v: &'a rune::rune_json::Value, key: &str) -> Option<&'a rune::rune_json::Value> {
     if v["key"] == key {
         return Some(v);
     }
