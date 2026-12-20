@@ -4,7 +4,7 @@ Project source is Apache-2.0; see `LICENSE`. Dependency licenses remain their ow
 Cargo.lock, flake.lock and devenv.lock are committed. No crates.io publication is
 planned while Rune requires Git dependencies.
 
-- **Rune:** [DerivOS fork](https://forge.f44.fyi/f44/rune), MIT, pinned in
+- **Rune:** [DerivOS fork](https://github.com/fusion44/rune), MIT, pinned in
   Cargo.toml/Cargo.lock along with its required downstream patches. Workspace
   patches must be repeated at a consumer's root; see README.md.
 - **Material Symbols Rounded:** Google, Apache-2.0. The exact revision, update

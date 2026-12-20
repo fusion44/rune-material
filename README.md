@@ -1,7 +1,7 @@
 # rune-material
 
 Material 3 tokens and components for [Rune](https://github.com/anomalyco/rune),
-pinned to the [DerivOS fork](https://forge.f44.fyi/f44/rune) at `d03a41c83bf18fddb3340f6af4f446810ec1d06f`.
+pinned to the [DerivOS fork](https://github.com/fusion44/rune) at `adee0200586fc7295b9a3dc5f226fad379851741`.
 Token values are exact from `material-web` v0.192 (`vendor/` is reference-only
 and git-excluded).
 
@@ -264,7 +264,7 @@ For local Cargo development, consumers use a sibling dependency:
 rune-material = { path = "../rune-material" }
 ```
 
-Both projects must use the same pinned Rune revision. Consumer workspace roots
+Both projects must use the same Rune Git URL and revision. Consumer workspace roots
 must also copy the `[patch.crates-io]` entries from this crate's `Cargo.toml`:
 Cargo does not inherit a dependency's workspace patches. Linux apps using
 Rune's `retained-stack` feature need both `wgpu-hal` and `naga` at the listed
@@ -317,8 +317,8 @@ builds the workspace with all demos.
 Checks and development shells are provided for `x86_64-linux` and `aarch64-linux`.
 `lib.source` exports the filtered Rust/SVG source for downstream Nix builds.
 `lib.vendorRune { inherit pkgs; }` exports Crane's `overrideVendorGitCheckout`
-helper. It removes reserved manifest backups and localizes font includes in
-Rune's split text crate; downstream Crane builds should use it too.
+helper. It removes reserved manifest backups from the patched GPU checkout;
+downstream Crane builds using the same patches should use it too.
 
 Snapshots: `just snaps`, or `./result/bin/gallery --snap light.png --scene light`
 after building `.#gallery` into `result` (similarly for the other demos).

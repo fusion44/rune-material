@@ -3,7 +3,7 @@ members = ["crates/rune-router", "examples/navigation", "examples/authentication
 resolver = "3"
 
 [workspace.dependencies]
-rune = { git = "https://forge.f44.fyi/f44/rune.git", rev = "d03a41c83bf18fddb3340f6af4f446810ec1d06f", features = ["tooling"] }
+rune = { git = "https://github.com/fusion44/rune.git", rev = "adee0200586fc7295b9a3dc5f226fad379851741", features = ["tooling"] }
 
 [package]
 name = "rune-material"

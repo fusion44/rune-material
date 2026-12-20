@@ -9,4 +9,4 @@ allow = [
 unknown-registry = "deny"
 unknown-git = "deny"
 required-git-spec = "rev"
-allow-git = ["https://github.com/anomalyco/rune", "https://forge.f44.fyi/f44/rune.git"]
+allow-git = ["https://github.com/anomalyco/rune", "https://github.com/fusion44/rune.git"]
