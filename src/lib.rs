@@ -4,6 +4,7 @@ pub mod color;
 pub mod components;
 pub mod dms;
 pub mod elevation;
+pub mod horizontal_pager;
 pub mod ink;
 pub mod motion;
 pub mod page_transition;
@@ -13,6 +14,7 @@ pub mod theme;
 pub mod typography;
 
 pub use color::ColorScheme;
+pub use horizontal_pager::HorizontalPager;
 pub use components::badge::Badge;
 pub use components::button::{Button, ButtonVariant};
 pub use components::card::{Card, CardVariant};
