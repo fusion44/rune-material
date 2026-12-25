@@ -1,7 +1,7 @@
 # rune-material
 
 Material 3 tokens and components for [Rune](https://github.com/anomalyco/rune),
-pinned to the [DerivOS fork](https://github.com/fusion44/rune) at `adee0200586fc7295b9a3dc5f226fad379851741`.
+pinned to the [DerivOS fork](https://github.com/fusion44/rune) in [Cargo.toml](Cargo.toml).
 Token values are exact from `material-web` v0.192 (`vendor/` is reference-only
 and git-excluded).
 
@@ -16,13 +16,12 @@ release targets. Rune APIs and this crate's public API may change.
 Nix with flakes enabled is the recommended reproducible build path:
 
 ```sh
-git clone https://github.com/fusion44/rune-material.git
+git clone -b port/derivos https://github.com/fusion44/rune-material.git
 cd rune-material
 nix run .#gallery
 ```
 
-These public-clone commands become available after the prepared commits are
-pushed; see [release gates](RELEASE.md). No crates.io release is planned.
+See [release gates](RELEASE.md). No crates.io release is planned.
 For development use `devenv shell` (or `nix develop`), `just test`, and
 `just check` for formatting, Clippy, tests and all release packages.
 `devenv test` checks formatting and runs the application/component tests.
